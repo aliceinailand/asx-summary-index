@@ -20,9 +20,9 @@ ENV/
 .DS_Store
 Thumbs.db
 
-# Logs (keep session_notes.md)
-logs/*.log
-logs/*.tmp
+# Logs
+*.log
+*.tmp
 
 # Local testing
 *.pdf

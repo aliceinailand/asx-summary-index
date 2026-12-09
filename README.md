@@ -85,7 +85,7 @@ These files are generated for AI consumption and should not be analyzed as sourc
 
 ## Session Continuity
 
-See `logs/session_notes.md` for continuity information. If token exhaustion occurs, instruct the next AI to read this folder's session notes to continue work.
+See `/home/alice/.agents/devin/asx-summary-index_session_notes.md` for continuity information. If token exhaustion occurs, instruct the next AI to read the devin session notes to continue work.
 
 ## License
 
