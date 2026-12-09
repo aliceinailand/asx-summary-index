@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs (keep session_notes.md)
+logs/*.log
+logs/*.tmp
+
+# Local testing
+*.pdf
+*.txt
+*.md
+*.docx
+!README.md
+!logs/session_notes.md
