@@ -1,10 +1,10 @@
 # ASX Summary Index
 
-FTools-inspired deterministic text summarization and pattern extraction tool - part of the Alison Scorpion ecosystem.
+Inspired by Alison Scorpion Tools deterministic text summarization and pattern extraction tool - part of the Alison Scorpion ecosystem.
 
 ## Overview
 
-ASX Summary Index is a Linux desktop application that provides deterministic text analysis inspired by the FTools Search concept, including `findex` and `fpatterns` functionality.
+ASX Summary Index is a Linux desktop application that provides deterministic text analysis inspired by Alison Scorpion Tools, including `findex`, `fpatterns`, and `fread` concepts for repository analysis.
 
 ## Features
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-FTools GUI - Desktop text analysis application inspired by FTools Search
-Includes findex and fpatterns concepts for deterministic text analysis.
+ASX Summary Index - Deterministic text analysis tool
+Inspired by Alison Scorpion Tools (findex, fpatterns, fread concepts)
+Provides deterministic pattern detection, text indexing, and summarization.
 
 Author: Alison Scorpion
 License: Internal use
@@ -11,6 +12,7 @@ import sys
 import re
 import json
 import hashlib
+import os
 from pathlib import Path
 from datetime import datetime
 from dataclasses import dataclass, asdict
@@ -63,7 +65,7 @@ except ImportError:
 
 
 class ComplexityLevel(Enum):
-    SIMPLED = "Simpled"
+    SIMPLE = "Simple"
     MODERATE = "Moderate"
     DETAILED = "Detailed"
 
@@ -187,18 +189,88 @@ class FIndex:
         )
 
 
+class FRead:
+    """fread-inspired repository structure analyzer"""
+
+    EXCLUDED_DIRS = {".git", ".hg", ".svn", "node_modules", "vendor", "dist", "build",
+                      "target", ".venv", "venv", "env", "__pycache__", ".pytest_cache",
+                      ".ruff_cache", ".tox", ".idea", ".vscode", "coverage"}
+
+    CODE_EXTS = {".py", ".pyw", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".go", ".rs",
+                 ".sh", ".bash", ".zsh", ".c", ".h", ".cc", ".cpp", ".hpp", ".java", ".kt"}
+
+    LANG_MAP = {
+        ".py": "Python", ".pyw": "Python", ".js": "JavaScript", ".jsx": "JavaScript",
+        ".ts": "TypeScript", ".tsx": "TypeScript", ".mjs": "JavaScript", ".cjs": "JavaScript",
+        ".go": "Go", ".rs": "Rust", ".sh": "Shell", ".bash": "Shell", ".zsh": "Shell",
+        ".c": "C", ".h": "C/C++", ".cc": "C++", ".cpp": "C++", ".hpp": "C++",
+        ".java": "Java", ".kt": "Kotlin",
+    }
+
+    def __init__(self):
+        self.pattern_detector = PatternDetector()
+
+    def scan_directory(self, directory: str) -> Dict[str, any]:
+        """Scan directory and return structure analysis"""
+        dir_path = Path(directory)
+        if not dir_path.exists() or not dir_path.is_dir():
+            return {"error": "Invalid directory"}
+
+        results = {
+            "total_files": 0,
+            "code_files": 0,
+            "languages": {},
+            "file_structure": [],
+            "patterns": {},
+            "total_size_bytes": 0
+        }
+
+        for root, dirs, files in os.walk(dir_path):
+            # Filter excluded directories
+            dirs[:] = [d for d in dirs if d not in self.EXCLUDED_DIRS]
+
+            for file in files:
+                file_path = Path(root) / file
+                rel_path = file_path.relative_to(dir_path)
+
+                results["total_files"] += 1
+                results["total_size_bytes"] += file_path.stat().st_size
+
+                ext = file_path.suffix.lower()
+                if ext in self.CODE_EXTS:
+                    results["code_files"] += 1
+                    lang = self.LANG_MAP.get(ext, "Other")
+                    results["languages"][lang] = results["languages"].get(lang, 0) + 1
+
+                    # Try to read and analyze code file
+                    try:
+                        if file_path.stat().st_size < 1024 * 1024:  # Under 1MB
+                            text = file_path.read_text(encoding='utf-8', errors='replace')
+                            patterns = self.pattern_detector.detect_patterns(text)
+                            for match in patterns:
+                                ptype = match.pattern_type
+                                results["patterns"][ptype] = results["patterns"].get(ptype, 0) + 1
+                    except Exception:
+                        pass
+
+                results["file_structure"].append(str(rel_path))
+
+        return results
+
+
 class TextAnalyzer:
-    """Text analysis engine combining findex, fpatterns, and summarization"""
+    """Text analysis engine combining findex, fpatterns, fread, and summarization"""
 
     def __init__(self):
         self.findex = FIndex()
+        self.fread = FRead()
         self.has_lede = HAS_LEDE
 
     def simpled_summary(self, text: str, tags: Optional[List[str]] = None) -> str:
-        """Simpled level: basic statistics + top patterns"""
+        """Simple level: basic statistics + top patterns"""
         result = self.findex.index_text(text)
 
-        output = ["=== SIMPLED ANALYSIS ===\n"]
+        output = ["=== SIMPLE ANALYSIS ===\n"]
         output.append(f"Source: {result.source_file}")
         output.append(f"Characters: {result.char_count}")
         output.append(f"Words: {result.word_count}")
@@ -347,7 +419,7 @@ Analysis Method:
 """
         else:  # REPORT
             # Add report formatting
-            return f"""FTOOLS TEXT ANALYSIS REPORT
+            return f"""ASX SUMMARY INDEX REPORT
 {'=' * 50}
 Generated: {datetime.now().isoformat()}
 Complexity: {complexity.value}
@@ -420,7 +492,7 @@ class FToolsGUI(QMainWindow):
         self.init_ui()
 
     def init_ui(self):
-        self.setWindowTitle("FTools Search - Text Analysis")
+        self.setWindowTitle("ASX Summary Index")
         self.setGeometry(100, 100, 1200, 800)
 
         # Central widget
